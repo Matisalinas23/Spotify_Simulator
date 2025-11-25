@@ -1,0 +1,75 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SongItemCard from "@/components/astroComponents/SongItemCard.astro";
+
+import { allPlaylists, songs } from "@/lib/data";
+
+const { id } = Astro.params;
+const playlist = allPlaylists.find(pl => pl.id === id)
+const { cover, title, artists } = playlist || {};
+const playlistSongs = songs.filter(song =>  song.albumId === song.id);
+---
+
+<Layout title="Spotify Clone">
+	<div
+	id="playlist-container"
+	class='relative h-full bg-green-700 overflow-x-hidden flex flex-col'
+	transition:name=`playlist ${id} box`
+	>
+		<!-- page Header -->
+
+		<header class="px-6 z-10 flex flex-row gap-8 mt-12">
+			<picture class="aspect-square w-52 h-52 flex-none">
+				<img
+				src={cover} alt={title}
+				class="w-full h-full object-cover rounded-md"
+				transition:name=`playlist ${playlist?.id} image`
+				>
+			</picture>
+
+			<div class="flex flex-col justify-between">
+				<h2 class="flex flex-1 items-end">Playlist</h2>
+				<div>
+					<h1 class="title-clamp text-6xl text-white font-bold block">
+						{title}
+						<span transition:name=`playlist ${id} title`></span>
+					</h1>
+				</div>
+
+				<div class="flex-1 flex items-end">
+					<div class="text-sm text-neutral-300 font-normal">
+						<div transition:name=`playlist ${id} artists`>
+							<span>{artists?.join(', ')}</span>
+						</div>
+						<p>
+							<span>50 canciones</span>, 3 h aproximadamente
+						</p>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		
+		<div class="relative flex-1 z-10 px-6 pt-6 mt-6 flex flex-col bg-black/10">
+			<div class="border-b border-white/20 w-full">
+				<div class="px-8 py-2 w-full flex justify-between text-sm items-center font-light text-neutral-400">
+					<p class="flex gap-4">#<span>Titulo</span></p>
+					<span>Álbum</span>
+					<span>Duración</span>
+				</div>
+			</div>
+
+			<div class="relative z-10 px-6 pt-4 ">
+				{playlistSongs.map(song => (
+					<SongItemCard song={song} />
+				))}
+			</div>
+		</div>
+
+		<div class="absolute inset-0 bg-linear-to-t from-zinc-900 via-zinc-900/20">
+		</div>
+
+		<div class="absolute inset-0 bg-linear-to-t from-zinc-900 via-zinc-900/90">
+		</div>
+	</div>
+</Layout>

@@ -1,0 +1,40 @@
+---
+import LibraryIcon from "@/icons/LibraryIcon.astro"
+import HomeIcon from "@/icons/HomeIcon.astro"
+import SearchIcon from "@/icons/SearchIcon.astro"
+import SideMenuIcon from "./SideMenuIcon.astro"
+import SideMenuCard from "./SideMenuCard.astro"
+
+import { playlists, type Playlist } from "@/lib/data"
+---
+
+<nav class="flex flex-col flex-1 gap-2">
+    <div class="bg-zinc-900 rounded-lg p-2">
+        <ul class="flex flex-col gap-2">
+            <SideMenuIcon href="/">
+                <HomeIcon/>
+                Inicio
+            </SideMenuIcon>
+            <SideMenuIcon href="/search">
+                <SearchIcon/>
+                Buscar
+            </SideMenuIcon>
+        </ul>
+    </div>
+
+    <div class="flex-1 bg-zinc-900 rounded-lg p-2 flex flex-col gap-2">
+        <ul class="h-fit">
+            <SideMenuIcon href="/library">
+                <div class="h-5 w-5">
+                    <LibraryIcon/>
+                </div>
+                Tu biblioteca
+            </SideMenuIcon>
+        </ul>
+        <div>
+            {playlists.map((playlist: Playlist) => (
+                <SideMenuCard playlist={playlist} />
+            ))}
+        </div>
+    </div>
+</nav>

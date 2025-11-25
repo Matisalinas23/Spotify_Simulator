@@ -1,0 +1,49 @@
+---
+import type { Playlist } from "@/lib/data";
+import { CardPlayButton } from "../reactComponents/CardPlayButton";
+
+interface Props {
+    playlist: Playlist;
+}
+
+const { playlist } = Astro.props;
+const { id, cover, title, artists, color } = playlist;
+
+const artistsString = artists.join(", ");
+---
+
+<article class="group relative bg-zinc-500/30 shadow-lg rounded-md hover:bg-zinc-800 hover:shadow-xl">
+    <div class="absolute z-10 right-4 bottom-22 translate-y-2 transition duracion-500 opacity-0
+    group-hover:translate-y-0 group-hover:opacity-100"
+    >
+        <CardPlayButton id={id} client:load />
+    </div>
+
+    <a
+    href={`/playlist/${id}`}
+    class="playlist-item relative w-44 h-full p-2 pb-4 overflow-hidden transition-all duraion-300
+    flex flex-col items-center gap-2"
+    >
+        <picture class="h-auto w-full aspect-square flex-none">
+            <img
+                src={cover}
+                alt={title}
+                class="object-cover h-full w-full rounded-md"
+                transition:name=`playlist ${id} box`
+            />
+        </picture>
+
+        <div class="w-full flex flex-auto flex-col">
+            <h4 class="text-sm" transition:name=`playlist ${id} title`>
+                {title}
+            </h4>
+
+            <span
+                class="text-xs text-white/50"
+                transition:name=`playlist ${id} artists`
+            >
+                {artistsString}
+            </span>
+        </div>
+    </a>
+</article>
