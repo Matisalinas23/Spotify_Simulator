@@ -49,15 +49,60 @@ const CurrentSong = ({ title, image, artists }) => {
     )
 }
 
+const SongControl = ({ audio }) => {
+    const [currentTime, setCurrentTime] = useState()
+
+    useEffect(() => {
+        audio.current.addEventListener("timeupdate", handleTimeUpdate)
+        return () => {
+            audio.current.removeEventListener("timeupdate", handleTimeUpdate)
+        }
+    })
+
+    const handleTimeUpdate = () => {
+        setCurrentTime(audio.current.currentTime)
+    }
+
+    const formatTime = time => {
+        if (time == null) return '0:00'
+
+        const minutes = Math.floor(time/60)
+        const seconds = Math.floor(time%60)
+
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`
+    }
+
+    const duration = audio?.current?.duration
+
+    return (
+        <div className="w-full text-sm flex items-center justify-center gap-x-4">
+            <span className='w-10 opacity-60'>{currentTime ? formatTime(currentTime) : "0:00"}</span>
+            <Slider
+                onValueChange={(value) => {
+                    const [newCurrentTime] = value
+                    audio.current.currentTime = newCurrentTime
+                    console.log(newCurrentTime)
+
+                }}
+                defaultValue={[0]}
+                value={[currentTime]}
+                max={duration ?? 0}
+                className="relative group h-5 w-full select-none touch-none cursor-pointer flex items-center"
+            />
+            <span className="opacity-60">{duration ? formatTime(duration) : "0:00"}</span>
+        </div>
+    )
+}
+
 const VolumeControl = ({ audioRef }) => {
     const { volume, setVolume } = usePlayerStore(state => state)
     const previusVolumeRef = useRef(volume)
 
     const handleChangeValue = (value) => {
-        const [newVolume] = value
-        const volumeValue = newVolume/100
-        audioRef.current.volume = volumeValue
-        setVolume(volumeValue)
+      const [newVolume] = value
+      const volumeValue = newVolume/100
+      audioRef.current.volume = volumeValue
+      setVolume(volumeValue)
     }
 
     const handleclickVolume = () => {
@@ -83,7 +128,14 @@ const VolumeControl = ({ audioRef }) => {
                 }
             </button>
 
-            <Slider onValueChange={handleChangeValue} vol={volume}/>
+            <Slider
+                onValueChange={handleChangeValue}
+                defaultValue={volume}
+                value={[volume*100]}
+                max={100}
+                step={1}
+                className="relative group select-none touch-none w-30 h-5 cursor-pointer flex items-center"
+            />
         </div>
     )
 }
@@ -109,7 +161,7 @@ export const Player = () => {
         }
     }, [currentMusic])
 
-    const handleClick = () => {
+    const handleClickMuted = () => {
         if (audioRef.current.src) {
             setIsPlaying(!isPlaying)
         }
@@ -121,14 +173,14 @@ export const Player = () => {
                 {currentMusic.song && <CurrentSong {...currentMusic.song} />}
             </div>
 
-            <div className="w-2/5 flex justify-center">
-                <div>
-                    <button onClick={handleClick}
-                    className="bg-white rounded-full p-2 w-8 h-8 flex items-center justify-center duration-150 cursor-pointer hover:scale-104"
-                    >
-                        {isPlaying ? <Pause /> : <Play />}
-                    </button>
-                </div>
+            <div className="w-2/5 flex flex-col items-center justify-center gap-2">
+                <button onClick={handleClickMuted}
+                className="bg-white rounded-full p-2 w-8 h-8 flex items-center justify-center duration-150 cursor-pointer hover:scale-104"
+                >
+                    {isPlaying ? <Pause /> : <Play />}
+                </button>
+
+                <SongControl audio={audioRef} />
             </div>
 
             <div className="w-1/5 grid place-content-center">

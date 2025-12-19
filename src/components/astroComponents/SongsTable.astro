@@ -1,0 +1,43 @@
+---
+import { songs } from "@/lib/data";
+
+const {albumId} = Astro.props
+const albumSongs = songs.filter(s => s.albumId === Number(albumId))
+---
+
+<table class="table-auto w-8/10 text-sm text-left">
+        <thead>
+            <tr class="border-b border-neutral-600">
+                <th class="w-12 px-4 py-2 text-right">#</th>
+                <th class="px-4 py-2">Título</th>
+                <th class="px-4 py-2 w-3/10 text-center">Álbum</th>
+                <th class="px-4 py-2 w-2/10 text-center">Duración</th>
+            </tr>
+            <tr class="h-4"></tr>
+        </thead>
+
+        <tbody>
+            {albumSongs.map((song, index) => (
+                <tr class="transition-all duration-400 hover:bg-white/15">
+                    <td class="px-4 py-2 text-right text-[16px] rounded-l-xl">
+                        <h3>{index + 1}</h3>
+                    </td>
+
+                    <td class="px-4 py-2">
+                        <div class="flex items-center gap-4">
+                            <picture>
+                                <img src={song.image} alt={song.title} class="h-12 w-12 rounded-lg" />
+                            </picture>
+                            <div>
+                                <h1 class="text-[16px] font-normal text-neutral-100">{song.title}</h1>
+                                <p class="text-neutral-400">{song.artists.join(', ')}</p>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="px-4 py-2 text-center">{song.album}</td>
+                    <td class="px-4 py-2 text-center rounded-r-xl">{song.duration}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
